@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121a8c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مدير الأملاك">
+<title>مدير الأملاك والمرافق</title>
+<meta name="claude:search" content="لعبة محاكاة لإدارة الأملاك وإدارة المرافق في السعودية. يدير اللاعب عمارات ومجمعات تجارية: يتعامل مع المستأجرين والملاك والأعطال والتفتيش وتوثيق العقود والتوظيف والشهادات المهنية وجمعيات الملاك والتقييم العقاري، بثلاث مستويات صعوبة، شهرًا بعد شهر. واجهة عربية بمباني مرسومة تضيء نوافذها حسب حالة كل وحدة. تشبه ألعاب إدارة الأعمال والتايكون.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mut:light-dark(#5d5d6b,#a3a3b8);--blue:light-dark(#1d2bd8,#2a37e0);--deep:light-dark(#121a8c,#0a0f4a);--acc:#f05a1a;--card:light-dark(#f4f5fb,#161827);--line:light-dark(#e3e4ee,#262840);--ok:light-dark(#0f7a4a,#3ccf8e);--bad:light-dark(#c62d12,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 16px;font-weight:600}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--deep);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+#top h1{font-size:22px;font-weight:700}
+#top .sub{color:#c9ccff;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.stat{background:rgba(255,255,255,.08);border-radius:10px;padding:6px 8px}
+.stat small{display:block;color:#c9ccff;font-size:12px}
+.stat b{font-size:16px;white-space:nowrap}
+@media(max-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(n+4){display:none}.stats2{display:grid!important}}
+.stats2{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:-6px 0 12px}
+#sky{display:block;width:100%;height:auto;max-height:230px}
+</style>
+<header id="top">
+  <div class="wrap">
+    <h1>مدير الأملاك والمرافق</h1>
+    <div class="sub" id="month">…</div>
+    <div class="stats" id="stats"></div>
+    <div class="stats2" id="stats2"></div>
+  </div>
+  <div id="skywrap"></div>
+</header>
+
+<style>
+main{padding:16px 0 calc(150px + env(safe-area-inset-bottom))}
+h2{font-size:20px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.pill{background:var(--acc);color:#fff;border-radius:99px;font-size:13px;padding:1px 9px}
+.ev{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ev b{display:block}.ev small{color:var(--mut)}
+.empty{color:var(--mut);background:var(--card);border-radius:10px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:4px}
+.chip{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-inline-start:4px;background:var(--line)}
+.chip.bad{background:var(--bad);color:#fff}.chip.ok{background:var(--ok);color:#fff}.chip.warn{background:var(--acc);color:#fff}
+.tips li{margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.unit{border-top:1px solid var(--line);padding:10px 0}
+.unit:first-child{border-top:0}
+.small{font-size:13px;min-height:36px;padding:4px 12px}
+.back{background:none;border:0;color:var(--blue);font-weight:600;min-height:44px;padding:0}
+.big{font-size:22px;font-weight:700}
+.hrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.hrow .bar{margin:0;height:14px}
+.log li{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+</style>
+<main id="main" class="wrap"></main>
+
+<style>
+#endbar{position:fixed;inset-inline:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:8px 16px;background:linear-gradient(transparent,var(--bg) 40%)}
+#endbar .btn{width:100%;max-width:820px;display:block;margin:0 auto;background:var(--acc);font-size:17px}
+#nav{position:fixed;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{background:none;border:0;min-height:60px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#nav button svg{width:22px;height:22px}
+#nav button.on{color:var(--blue);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(5,6,20,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#modal[hidden]{display:none}
+#mbox{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+#mbox h3{font-size:21px;margin-bottom:4px}
+.opt{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;min-height:44px}
+.opt b{display:block}.opt small{color:var(--mut)}
+.opt:disabled{opacity:.5}
+#toast{position:fixed;top:12px;inset-inline:16px;margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:10;transition:opacity .3s;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+<div id="endbar"><button class="btn" data-a="end">إنهاء الشهر ←</button></div>
+<nav id="nav">
+  <button data-a="tab:home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>الرئيسية</button>
+  <button data-a="tab:props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>العقارات</button>
+  <button data-a="tab:team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 20c0-3 1.5-5 4-5"/></svg>الفريق</button>
+  <button data-a="tab:market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-2 12H6z"/><path d="M9 7a3 3 0 016 0"/></svg>عقود جديدة</button>
+  <button data-a="tab:rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>التقارير</button>
+</nav>
+<div id="modal" hidden><div id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const mname=m=>MONTHS[(m-1)%12]+' '+(2027+Math.floor((m-1)/12));
+const PEOPLE=['ماجد العتيبي','نورة القحطاني','خالد الزهراني','سعد الدوسري','ريم الحربي','فيصل المطيري','هند الغامدي','تركي السبيعي','منيرة العنزي','بدر الشمري','سلمان المالكي','لمى البقمي','ناصر الرشيدي','عبير الأحمدي','يوسف الجهني','مشاري القرني','وليد الحارثي','أبو فهد','أم سارة','عبدالله الشهري','سارا الشهراني','محمد اليامي','أحمد باوزير','حسن العمري'];
+const BIZ=['صيدلية الشفاء','مغسلة النخبة','بقالة الحي','مطعم شاورما الديرة','محل جوالات الأفق','صالون الأناقة','مكتب خدمات عامة','كافيه رصيف','مخبز الصباح','عيادة أسنان بسمة','مكتب محاماة العدل','شركة تقنية ناشئة','مكتب استقدام','محل عطور','مكتبة القلم','معرض نظارات'];
+const OWNERS=['الشيخ سليمان الراجح','ورثة آل حمدان','شركة المسار العقارية','د. هيفاء العمر','مؤسسة البناء الحديث','الأستاذ ناصر الفوزان','صندوق ريع العقاري','الأستاذة منى الخليفي'];
+const JOBS=['موظف حكومي','معلمة','مهندس في شركة','موظف بنك','طبيب مقيم','موظف قطاع خاص','متقاعد عسكري','ممرضة','محاسب'];
+const TY={res:{l:'سكني',u:'شقة',as:['elev','pump','tank','fire','elec','plumb'],col:'#d9c7a3'},com:{l:'تجاري',u:'محل',as:['ac','fire','elec','plumb','gate'],col:'#c9b8e8'},off:{l:'مكاتب',u:'مكتب',as:['elev','ac','fire','elec','plumb'],col:'#a9c4dc'},vil:{l:'فلل',u:'فيلا',as:['pump','fire','elec','plumb','gate'],col:'#e6c9a8'},hoa:{l:'جمعية ملاك',u:'شقة',as:['elev','pump','tank','fire','elec','plumb'],col:'#b9dcc8'}};
+const DF={easy:{l:'سهل',cash:90000,ev:.7,dec:.8,fine:.6},mid:{l:'متوسط',cash:60000,ev:1,dec:1,fine:1},hard:{l:'صعب',cash:40000,ev:1.3,dec:1.2,fine:1.5}};
+const AS={elev:{n:'المصعد',c:9000},pump:{n:'مضخات المياه',c:3500},tank:{n:'خزان المياه',c:2500},fire:{n:'إنذار ومكافحة الحريق',c:8000},elec:{n:'الشبكة الكهربائية',c:6000},plumb:{n:'السباكة والصرف',c:4000},ac:{n:'التكييف المركزي',c:14000},gate:{n:'البوابة والمواقف',c:3000}};
+const BRK={elev:['المصعد متوقف','المصعد علق بين الدورين، وسكان الأدوار العليا يشتكون. فيه كبار سن في المبنى.'],pump:['انقطاع المياه','مضخة المياه احترقت والسكان بدون موية من الصباح.'],tank:['تلوث خزان المياه','السكان يشتكون من لون وريحة الموية. الخزان يحتاج تنظيف وتعقيم.'],fire:['عطل نظام الحريق','لوحة إنذار الحريق تعطي إنذارات كاذبة، وبعض الحساسات ما تشتغل.'],elec:['انقطاع الكهرباء','تماس في اللوحة الرئيسية قطع الكهرباء عن نص المبنى.'],plumb:['طفح الصرف','طفح في غرفة التفتيش قدام المدخل والريحة واصلة للوحدات.'],ac:['التكييف المركزي واقف','التشلر طفى والحرارة داخل المبنى فوق 35. المستأجرين يهددون بخصم الإيجار.'],gate:['البوابة معطلة','بوابة المواقف علقت مفتوحة، والمواقف صارت مفتوحة لأي أحد.']};
+const STAFF={tech:{n:'فني صيانة',s:4500,d:'يصلح الأعطال البسيطة بتكلفة أقل ويبطئ تآكل الأصول. كل فني يغطي 25 وحدة.'},clean:{n:'عامل نظافة',s:2200,d:'يرفع رضا المستأجرين. كل عامل يغطي 25 وحدة.'},guard:{n:'حارس أمن',s:2800,d:'يقلل حوادث السرقة والتعديات.'},acct:{n:'محاسب',s:6500,d:'تقارير مالية احترافية للملاك ترفع رضاهم كل شهر.'}};
+const OFFICE=3000;
+const CERTS=[
+ {k:'fmp',n:'شهادة FMP من IFMA',c:16000,r:5,d:'أساسيات إدارة المرافق. تقلل تآكل الأصول 15%.',ok:()=>true},
+ {k:'arm',n:'شهادة ARM من IREM',c:9000,r:4,d:'إدارة العقار السكني. ترفع رضا المستأجرين.',ok:()=>true},
+ {k:'cfm',n:'شهادة CFM من IFMA',c:25000,r:8,d:'مدير مرافق معتمد. تقلل التآكل 15% إضافية.',ok:()=>has('fmp')&&S.m>=24,why:'تحتاج FMP وخبرة 24 شهر'},
+ {k:'taq',n:'عضوية مقيّم معتمد (تقييم) — فرع العقار',c:20000,r:4,d:'تقدر تنفذ التقييمات العقارية لعملائك بنفسك وتاخذ أتعابها.',ok:()=>S.m>=12,why:'تحتاج 12 شهر خبرة'},
+ {k:'cpm',n:'شهادة CPM من IREM',c:30000,r:10,d:'أعلى شهادة في إدارة الأملاك. عروض العقود تجيك بنسب أتعاب أعلى.',ok:()=>S.m>=36,why:'تحتاج 36 شهر خبرة'}];
+const OFFERS=[
+ {n:'عمارة النرجس',city:'الرياض',ty:'res',u:15,r:38000},
+ {n:'برج الخالدية للمكاتب',city:'جدة',ty:'off',u:10,r:95000},
+ {n:'مجمع فلل الشاطئ',city:'الخبر',ty:'vil',u:8,r:90000},
+ {n:'عمارة الملقا',city:'الرياض',ty:'res',u:18,r:48000},
+ {n:'سوق الصفا التجاري',city:'الدمام',ty:'com',u:8,r:70000},
+ {n:'عمارة الحمراء',city:'جدة',ty:'res',u:12,r:36000},
+ {n:'مجمع العزيزية السكني',city:'مكة المكرمة',ty:'res',u:20,r:30000},
+ {n:'برج العليا للمكاتب',city:'الرياض',ty:'off',u:14,r:120000},
+ {n:'فلل حي الربوة',city:'المدينة المنورة',ty:'vil',u:6,r:70000},
+ {n:'برج الفرسان السكني',city:'الرياض',ty:'hoa',u:24,r:6500},
+ {n:'أبراج الكورنيش',city:'جدة',ty:'hoa',u:30,r:7500}];
+
+let S, monthMsgs=[];
+const has=k=>S.certs.includes(k);
+const D=()=>DF[S.diff||'mid'];const fine=n=>Math.round(n*D().fine/100)*100;
+function pval(p){if(p.hoa)return 0;const ann=p.units.reduce((a,u)=>a+(u.t?u.rent:0),0),ac=p.assets.reduce((a,b)=>a+b.c,0)/p.assets.length,cap={'الرياض':.065,'جدة':.07}[p.city]||.075;return Math.round(ann*(.62+ac/250)/cap/100000)*100000}
+const P=id=>S.props.find(p=>p.id===id);
+const U=e=>P(e.pid)?.units.find(u=>u.id===e.uid);
+const frozen=p=>p.city==='الرياض';
+const log=t=>{S.log.unshift({m:S.m,t});S.log.length>80&&S.log.pop();monthMsgs.push(t)};
+
+function mkTen(ty){return{n:(ty==='com'||ty==='off')?pick(BIZ):pick(PEOPLE),rel:R(.78,.99),sat:RI(50,75)}}
+function mkProp(o,occ,cmin,cmax){
+  const h=o.ty==='hoa';
+  const p={id:'p'+(S.seq++),n:o.n,city:o.city,ty:o.ty,own:o.own,fee:h?0:o.fee,fm:o.fm,hoa:h,fund:h?Math.round(o.u*o.r*.25):0,start:S.m,os:60,prev:false,cam:false,spent:0,col:0,last:null,units:[],assets:TY[o.ty].as.map(k=>({k,c:RI(cmin,cmax)}))};
+  for(let i=0;i<o.u;i++){const u={id:'u'+i,n:TY[o.ty].u+' '+(i+1),rent:h?o.r:Math.round(o.r*R(.95,1.05)/500)*500,t:null,doc:true,due:0,late:0,left:0,mk:false,v:0};
+    if(h){u.t={n:pick(PEOPLE),rel:R(.8,.99),sat:RI(45,70)};u.left=999}else if(Math.random()<occ){u.t=mkTen(o.ty);u.left=RI(3,12)}p.units.push(u)}
+  p.v0=pval(p);return p}
+function genOffer(){
+  const taken=[...S.props.map(p=>p.n),...S.offers.map(o=>o.n)];
+  const pool=OFFERS.filter(o=>!taken.includes(o.n));if(!pool.length)return null;
+  const t=pick(pool);
+  const h=t.ty==='hoa';
+  return{...t,own:h?'مجلس إدارة جمعية ملاك '+t.n:pick(OWNERS),req:Math.min(90,Math.round(42+t.u*(h?1:1.5))),fee:h?0:Math.round((R(5,8)+(has('cpm')?1.5:0))*2)/2,fm:Math.round(t.u*R(h?320:180,h?420:260)/100)*100,cmin:RI(30,50),cmax:RI(65,85),exp:S.m+4}}
+
+function newGame(diff){
+  diff=DF[diff]?diff:'mid';
+  S={diff,m:1,cash:DF[diff].cash,rep:55,comp:90,seq:1,eid:1,staff:{tech:1,clean:1,guard:0,acct:0},certs:[],props:[],inbox:[],offers:[],log:[],hist:[],kick:false,tab:'home',view:null,over:null,won:false};
+  S.props.push(mkProp({n:'عمارة الياسمين',city:'الرياض',ty:'res',u:12,r:42000,own:'الأستاذ عبدالرحمن السالم',fee:7.5,fm:3000},.9,50,85));
+  S.props.push(mkProp({n:'مجمع الروضة التجاري',city:'جدة',ty:'com',u:6,r:85000,own:'شركة الروضة للاستثمار',fee:6,fm:2500},.84,40,80));
+  const p0=S.props[0],occ=p0.units.filter(u=>u.t);
+  occ[0].doc=false; occ[1].left=2;
+  addEv('ren',p0.id,occ[1].id);
+  addEv('leak',p0.id,occ[2].id);
+  addEv('ownq',S.props[1].id);
+  S.offers.push(genOffer());
+  log('بدأت شركتك نشاطها برخصة فال لإدارة الأملاك وإدارة المرافق، ومعك عقدا إدارة لعقارين.');
+  monthMsgs=[];
+}
+
+function addEv(type,pid,uid,x){if(S.inbox.some(e=>e.type===type&&e.pid===pid&&e.uid===uid))return;S.inbox.push({id:S.eid++,type,pid:pid||null,uid:uid||null,x:x||{}})}
+const own=(e,a)=>{const p=P(e.pid);if(p)p.spent+=a};
+const sat=(e,d)=>{const u=U(e);if(u&&u.t)u.t.sat=cl(u.t.sat+d,0,100)};
+const satAll=(pid,d)=>P(pid)?.units.forEach(u=>{if(u.t)u.t.sat=cl(u.t.sat+d,0,100)});
+const ast=(pid,k,d,set)=>{const a=P(pid)?.assets.find(a=>a.k===k);if(a)a.c=cl(set?d:a.c+d,5,100)};
+const osat=(pid,d)=>{const p=P(pid);if(p)p.os=cl(p.os+d,0,100)};
+const other=e=>{const o=P(e.pid).units.filter(u=>u.t&&u.id!==e.uid);return o.length?pick(o):null};
+const vacate=(p,u,why)=>{log(`${u.n} في ${p.n}: ${why}`);u.t=null;u.due=0;u.late=0;u.left=0;u.noR=false;u.evict=false;u.leave=false;u.v=0};
+const payDue=(p,u)=>{p.col+=u.due;const a=u.due;u.due=0;u.late=0;return a};
+
+const EV={
+ leak:{t:1,ttl:e=>'تسريب مياه في '+U(e).n,txt:e=>`${U(e).t.n} يبلغ عن تسريب من السقف، والماء بدأ يوصل للوحدة اللي تحتها.`,
+  o:e=>[{t:'أرسل فني الشركة',s:'على المالك 350 ريال',dis:!S.staff.tech&&'ما عندك فني صيانة',go:()=>{own(e,350);ast(e.pid,'plumb',8);sat(e,6);return 'الفني صلّح التسريب خلال ساعتين، والمستأجر ممتن.'}},
+   {t:'استدعِ سباك خارجي',s:'على المالك 1,200 ريال',go:()=>{own(e,1200);ast(e.pid,'plumb',12);sat(e,4);return 'السباك صلّح المشكلة، بس التكلفة أعلى.'}}],
+  ign:e=>{sat(e,-18);ast(e.pid,'plumb',-10);S.rep-=2;return `تسريب ${U(e).n} تفاقم وأضر بالوحدة اللي تحتها.`}},
+ brk:{ttl:e=>BRK[e.x.k][0],txt:e=>BRK[e.x.k][1]+` حالة ${AS[e.x.k].n} الحالية ${Math.round(P(e.pid).assets.find(a=>a.k===e.x.k).c)}%.`,
+  o:e=>[{t:'تعاقد مع شركة متخصصة لإصلاح شامل',s:`على المالك ${fmt(e.x.cost)} ريال`,go:()=>{own(e,e.x.cost);ast(e.pid,e.x.k,92,1);satAll(e.pid,3);return `${AS[e.x.k].n} رجع يشتغل بكفاءة بعد إصلاح شامل.`}},
+   {t:'إصلاح مؤقت بفني الشركة',s:`على المالك ${fmt(e.x.cost*.25)} ريال، والعطل ممكن يرجع`,dis:!S.staff.tech&&'ما عندك فني صيانة',go:()=>{own(e,e.x.cost*.25);ast(e.pid,e.x.k,18);return 'الفني رقّع المشكلة. شغال الحين، بس الحالة ما زالت ضعيفة.'}}],
+  ign:e=>{satAll(e.pid,-12);S.rep-=3;osat(e.pid,-4);if(e.x.k==='fire')S.comp-=8;return `${BRK[e.x.k][0]} في ${P(e.pid).n} ظل بدون حل شهر كامل. السكان غاضبين.`}},
+ late:{t:1,ttl:e=>'تأخر سداد — '+U(e).n,txt:e=>{const u=U(e);return `${u.t.n} متأخر في السداد. المتأخرات ${fmt(u.due)} ريال (${u.late} شهر). العقد ${u.doc?'موثق في منصة إيجار':'غير موثق في منصة إيجار'}.`},
+  o:e=>{const u=U(e),p=P(e.pid);return[
+   {t:'تذكير ودي بالجوال',s:'بدون تكلفة',go:()=>{if(Math.random()<u.t.rel*.75)return `${u.t.n} اعتذر وسدد ${fmt(payDue(p,u))} ريال.`;return `${u.t.n} ما رد على رسائلك.`}},
+   {t:'إنذار رسمي عبر منصة إيجار',s:'يزعّل المستأجر شوي',go:()=>{sat(e,-8);if(Math.random()<(u.doc?.85:.4))return `الإنذار الرسمي نفع، وسدد ${fmt(payDue(p,u))} ريال.`;return u.doc?'استلم الإنذار وما زال ما سدد.':'بدون عقد موثق، الإنذار ما له نفس القوة وما سدد.'}},
+   {t:'رفع طلب تنفيذ لدى محكمة التنفيذ',s:u.doc?'رسوم على الشركة 800 ريال. عقد إيجار الموثق سند تنفيذي':'',dis:!u.doc&&'العقد غير موثق في إيجار، فما يعتبر سند تنفيذي',go:()=>{S.cash-=800;const a=payDue(p,u);u.evict=true;return `المحكمة ألزمت المستأجر بسداد ${fmt(a)} ريال، وبيخلي الوحدة نهاية الشهر.`}}]},
+  ign:e=>{osat(e.pid,-2);return `متأخرات ${U(e).n} ما زالت قائمة، والمالك بدأ يسأل.`}},
+ ren:{t:1,ttl:e=>'تجديد عقد — '+U(e).n,txt:e=>{const u=U(e),p=P(e.pid);return `عقد ${u.t.n} ينتهي بعد ${u.left} شهر. الإيجار السنوي ${fmt(u.rent)} ريال. رضا المستأجر ${Math.round(u.t.sat)}%.`+(frozen(p)?' العقار داخل الرياض، والزيادة السنوية للإيجارات مجمّدة لخمس سنوات من سبتمبر 2025.':'')},
+  o:e=>{const u=U(e),p=P(e.pid);const tr=(inc,base)=>()=>{if(Math.random()<cl(base+u.t.sat/200,.05,.97)){u.rent=Math.round(u.rent*(1+inc)/500)*500;u.left+=12;let m=`${u.t.n} جدد لسنة`+(inc?` بإيجار ${fmt(u.rent)} ريال.`:' بنفس الإيجار.');if(!u.doc){u.doc=true;S.cash-=250;m+=' ووثقت العقد الجديد في إيجار.'}return m}u.noR=true;return `${u.t.n} رفض التجديد وبيخلي الوحدة عند نهاية العقد.`};
+   const a=[{t:'جدد بنفس الإيجار',s:'أعلى فرصة قبول',go:tr(0,.55)}];
+   if(!frozen(p))a.push({t:'جدد بزيادة 5%',s:'فرصة قبول متوسطة',go:tr(.05,.3)},{t:'جدد بزيادة 10%',s:'فرصة قبول ضعيفة',go:tr(.1,.1)});
+   a.push({t:'لا تجدد، أبي مستأجر أفضل',s:'الوحدة تفضى نهاية العقد',go:()=>{u.noR=true;return `أبلغت ${u.t.n} بعدم التجديد.`}});return a},
+  ign:e=>{U(e).noR=true;return `ما تواصلت مع ${U(e).t.n} بخصوص التجديد، وقرر يدور على مكان ثاني.`}},
+ app:{ttl:e=>'مرشحين لـ'+U(e).n,txt:e=>`وصلتك طلبات على ${U(e).n} في ${P(e.pid).n}. آخر إيجار موثق ${fmt(U(e).rent)} ريال سنويًا.`+(frozen(P(e.pid))?' في الرياض ما يجوز يتجاوز الإيجار آخر عقد موثق.':''),
+  o:e=>{const u=U(e),p=P(e.pid);const take=(c,doc)=>()=>{u.t={n:c.n,rel:c.rel,sat:65};u.rent=c.o;u.left=12;u.doc=doc;u.v=0;u.mk=false;if(doc)S.cash-=250;return `${c.n} استأجر ${u.n} بـ${fmt(c.o)} ريال سنويًا`+(doc?'، والعقد موثق في إيجار.':'، بدون توثيق في إيجار.')};
+   const a=e.x.c.map(c=>({t:`${c.n} — ${fmt(c.o)} ريال/سنة`,s:`${c.job} · سجل السداد في التحقق: ${c.lbl}`,go:take(c,true)}));
+   const best=e.x.c.reduce((a,b)=>b.o>a.o?b:a);
+   a.push({t:'اقبل أعلى عرض وتجاهل التوثيق في إيجار',s:'توفر 250 ريال، والمخاطرة عليك',go:take(best,false)});
+   a.push({t:'ارفض الكل وكمّل التسويق',s:'مرشحين جدد الشهر الجاي',go:()=>{u.mk=true;return 'رفضت المرشحين، والإعلان مستمر.'}});return a},
+  ign:e=>{U(e).mk=false;return `المرشحين لـ${U(e).n} راحوا لعقارات ثانية.`}},
+ noise:{t:1,ttl:e=>'شكوى إزعاج',txt:e=>`${U(e).t.n} يشتكي من جاره: أصوات عالية بعد منتصف الليل وأطفال يلعبون في الممر.`,
+  o:e=>{const n=other(e);return[{t:'اجتمع بالطرفين وصلح بينهم',s:'ياخذ وقت بس يحافظ على العلاقة',go:()=>{sat(e,7);if(n)n.t.sat=cl(n.t.sat+2,0,100);return 'جلسة ودية خلصت الموضوع، والطرفين راضين.'}},
+   {t:'أرسل إنذار مكتوب للجار',s:'حل سريع وحازم',go:()=>{sat(e,4);if(n)n.t.sat=cl(n.t.sat-10,0,100);return 'الإزعاج خف، بس الجار انزعج من الإنذار.'}}]},
+  ign:e=>{sat(e,-10);return `شكوى ${U(e).t.n} تجاهلتها، ورضاه نزل.`}},
+ pest:{ttl:e=>'انتشار حشرات',txt:e=>`أكثر من مستأجر في ${P(e.pid).n} يبلغ عن صراصير في المطابخ والممرات.`,
+  o:e=>[{t:'مكافحة شاملة للمبنى',s:'على المالك 1,800 ريال',go:()=>{own(e,1800);satAll(e.pid,4);return 'شركة المكافحة رشت المبنى كامل والمشكلة انتهت.'}},
+   {t:'رش الوحدات المشتكية فقط',s:'على المالك 400 ريال، وممكن ترجع',go:()=>{own(e,400);satAll(e.pid,1);P(e.pid).pest=true;return 'رشيت الوحدات المشتكية.'}}],
+  ign:e=>{satAll(e.pid,-6);P(e.pid).pest=true;return `الحشرات انتشرت أكثر في ${P(e.pid).n}.`}},
+ sec:{ttl:e=>'سرقة في المواقف',txt:e=>`مستأجر يبلغ عن سرقة من سيارته في مواقف ${P(e.pid).n} آخر الليل.`,
+  o:e=>[{t:'ركّب كاميرات مراقبة',s:'على المالك 4,500 ريال، حماية دائمة',dis:P(e.pid).cam&&'الكاميرات مركبة',go:()=>{own(e,4500);P(e.pid).cam=true;satAll(e.pid,4);return 'ركبت نظام كاميرات يغطي المداخل والمواقف.'}},
+   {t:'وظّف حارس أمن',s:'راتب 2,800 شهريًا على الشركة',go:()=>{S.staff.guard++;satAll(e.pid,3);return 'وظفت حارس أمن جديد.'}},
+   {t:'بلّغ الشرطة فقط',s:'بدون تكلفة',go:()=>{satAll(e.pid,-1);return 'بلّغت الشرطة. السكان كانوا يتمنون إجراء أكثر.'}}],
+  ign:e=>{satAll(e.pid,-7);S.rep-=2;return `حادثة السرقة في ${P(e.pid).n} بدون أي إجراء منك.`}},
+ early:{t:1,ttl:e=>'طلب إخلاء مبكر',txt:e=>{const u=U(e);return `${u.t.n} في ${u.n} يبي ينهي العقد قبل موعده بـ${u.left} شهر بسبب نقل وظيفي.`},
+  o:e=>{const u=U(e),p=P(e.pid);return[{t:'وافق مع تعويض حسب العقد',s:u.doc?'المالك ياخذ إيجار شهرين تعويض':'',dis:!u.doc&&'العقد غير موثق، فصعب تلزمه بالتعويض',go:()=>{p.col+=u.rent/6;u.leave=true;return 'اتفقت معه على تعويض شهرين، وبيخلي نهاية الشهر.'}},
+   {t:'وافق بدون تعويض',s:'تكسب سمعة طيبة',go:()=>{u.leave=true;S.rep+=1;return 'وافقت، والمستأجر شكرك على تعاونك.'}},
+   {t:'ارفض والزمه بالعقد',s:'يغضب، وممكن يتأخر في السداد',go:()=>{sat(e,-25);u.t.rel=cl(u.t.rel-.25,.2,1);return 'رفضت طلبه. باقي بس مو مبسوط.'}}]},
+  ign:e=>{sat(e,-15);return `ما رديت على طلب ${U(e).t.n}.`}},
+ tank:{ttl:e=>'اشتراطات البلدية: الخزانات',txt:e=>`البلدية تطلب شهادة تنظيف وتعقيم خزانات المياه في ${P(e.pid).n} خلال مهلة محددة.`,
+  o:e=>[{t:'تعاقد مع شركة معتمدة',s:'على المالك 900 ريال',go:()=>{own(e,900);ast(e.pid,'tank',95,1);S.comp+=2;return 'تم التنظيف وصدرت الشهادة.'}}],
+  ign:e=>{S.comp-=6;S.cash-=fine(2000);return `غرامة ${fmt(fine(2000))} ريال من البلدية على ${P(e.pid).n} لعدم تنظيف الخزانات.`}},
+ rega:{ttl:e=>'تفتيش الهيئة العامة للعقار',txt:e=>'مفتش الهيئة يطلب الاطلاع على رخصة فال وعقود الإدارة، ويتحقق من توثيق عقود الإيجار في منصة إيجار.',
+  o:e=>[{t:'استقبل المفتش وقدّم المستندات',s:'',go:()=>rega(0)}],ign:e=>rega(5000)},
+ civil:{ttl:e=>'تفتيش الدفاع المدني',txt:e=>{const c=P(e.pid).assets.find(a=>a.k==='fire').c;return `مفتش الدفاع المدني جاي يتحقق من أنظمة السلامة في ${P(e.pid).n}. حالة نظام الحريق ${Math.round(c)}%.`},
+  o:e=>{const p=P(e.pid),f=p.assets.find(a=>a.k==='fire');return[{t:'رافق المفتش',s:'النتيجة تعتمد على حالة النظام',go:()=>{if(f.c>=55){S.comp+=3;S.rep+=1;return 'اجتزت التفتيش بدون ملاحظات.'}S.cash-=fine(10000);S.comp-=10;return `مخالفة: نظام الحريق غير مطابق. غرامة ${fmt(fine(10000))} ريال على الشركة.`}},
+   {t:'اطلب مهلة وأصلح النظام فورًا',s:`على المالك ${fmt(AS.fire.c*1.3)} ريال (استعجال)`,go:()=>{own(e,AS.fire.c*1.3);f.c=92;S.comp+=1;return 'أصلحت النظام خلال المهلة واجتزت التفتيش.'}}]},
+  ign:e=>{S.cash-=fine(15000);S.comp-=12;return `ما حضرت تفتيش الدفاع المدني في ${P(e.pid).n}. غرامة ${fmt(fine(15000))} ريال.`}},
+ kick:{ttl:e=>'عرض من مقاول',txt:e=>`مقاول صيانة يعرض عليك 8,000 ريال "عمولة" إذا رسّيت عليه عقد صيانة في ${P(e.pid).n} بسعر أعلى من السوق، والفرق يدفعه المالك.`,
+  o:e=>[{t:'ارفض العرض',s:'',go:()=>{S.rep+=2;return 'رفضت العرض. النزاهة أساس هذي المهنة.'}},
+   {t:'اقبل العمولة',s:'+8,000 ريال للشركة',go:()=>{S.cash+=8000;own(e,12000);S.kick=true;return 'دخلت 8,000 ريال، والمالك دفع 12,000 زيادة. أتمنى ما يطلع الخبر.'}}],ign:e=>'تجاهلت عرض المقاول.'},
+ dep:{ttl:e=>'طلب من المالك',txt:e=>`${P(e.pid).own} يقترح تحوّل الإيجارات لحساب شركتك أول، وبعدين تحوّل له الصافي "عشان أسهل".`,
+  o:e=>[{t:'اعتذر واشرح النظام',s:'الإيجارات تودع في حساب المالك مباشرة',go:()=>{S.comp+=2;osat(e.pid,-1);return 'شرحت للمالك أن أموال الإيجار تودع في حسابه مباشرة، وتقبّل الموضوع.'}},
+   {t:'وافق على طلبه',s:'',go:()=>{S.comp-=15;osat(e.pid,3);return 'صارت الإيجارات تمر بحسابك. هذا يخالف توجه الهيئة ويعرضك للمساءلة.'}}],ign:e=>{osat(e.pid,-3);return 'المالك انزعج لأنك ما رديت عليه.'}},
+ ownq:{ttl:e=>'المالك يسأل عن الأداء',txt:e=>{const p=P(e.pid);return `${p.own} يسأل ليش العائد أقل من توقعاته، ويبي يفهم وضع ${p.n}.`},
+  o:e=>[{t:'أرسل تقرير مالي مفصل',s:S.staff.acct?'المحاسب يجهز تقرير احترافي':'تجهزه بنفسك',go:()=>{osat(e.pid,S.staff.acct?10:5);return 'التقرير وضّح الصورة والمالك ارتاح.'}},
+   {t:'اتصل وطمّنه',s:'',go:()=>{osat(e.pid,2);return 'المكالمة هدّته شوي، بس يبي أرقام.'}}],ign:e=>{osat(e.pid,-7);return `${P(e.pid).own} زعلان لأنك ما رديت.`}},
+ reno:{ttl:e=>'اقتراح تجديد',txt:e=>`المدخل والممرات في ${P(e.pid).n} صارت قديمة. تجديدها يرفع رضا المستأجرين ويقلل تركهم.`,
+  o:e=>[{t:'اعرضه على المالك ونفّذ',s:'على المالك 25,000 ريال',go:()=>{own(e,25000);satAll(e.pid,12);osat(e.pid,-3);return 'تم التجديد والمستأجرين لاحظوا الفرق.'}},
+   {t:'أجّله',s:'',go:()=>'أجلت التجديد.'}],ign:e=>'أجلت التجديد.'},
+ flood:{ttl:e=>'أمطار غزيرة',txt:e=>`أمطار قوية على ${P(e.pid).city}، والمياه تجمعت في القبو والمواقف في ${P(e.pid).n}.`,
+  o:e=>[{t:'شفط المياه وتنظيف فوري',s:'على المالك 3,000 ريال',go:()=>{own(e,3000);satAll(e.pid,3);return 'شفطت المياه خلال ساعات وما صار ضرر كبير.'}}],
+  ign:e=>{ast(e.pid,'plumb',-20);ast(e.pid,'elec',-12);satAll(e.pid,-8);return `المياه بقيت في ${P(e.pid).n} وأضرت بالسباكة والكهرباء.`}}
+};
+function rega(extra){
+  let n=0;S.props.forEach(p=>p.units.forEach(u=>{if(u.t&&!u.doc)n++}));
+  if(!n&&!extra){S.comp+=6;S.rep+=2;return 'التفتيش انتهى بدون ملاحظات. كل العقود موثقة.'}
+  const f=fine(n*5000+extra);S.cash-=f;S.comp-=8*n+(extra?6:0);
+  return `مخالفات الهيئة: ${n} عقد غير موثق${extra?' وعدم التعاون مع المفتش':''}. غرامة ${fmt(f)} ريال.`}
+Object.assign(EV,{
+ hfee:{t:1,ttl:e=>'رسوم خدمات متأخرة — '+U(e).n,txt:e=>{const u=U(e);return `مالك ${u.n} (${u.t.n}) ما سدد حصته من رسوم الخدمات. المتأخرات ${fmt(u.due)} ريال، والصندوق يحتاجها لتشغيل المبنى.`},
+  o:e=>{const u=U(e),p=P(e.pid);return[{t:'تذكير ودي',s:'بدون تكلفة',go:()=>{if(Math.random()<u.t.rel*.75)return `المالك سدد ${fmt(payDue(p,u))} ريال للصندوق.`;return 'المالك ما تجاوب.'}},
+   {t:'إنذار رسمي باسم الجمعية',s:'يزعّل المالك شوي',go:()=>{sat(e,-8);if(Math.random()<.8)return `الإنذار نفع، وسدد ${fmt(payDue(p,u))} ريال.`;return 'استلم الإنذار وما زال ما سدد.'}},
+   {t:'رفع مطالبة قضائية باسم الجمعية',s:'تكلفة 1,500 من صندوق الجمعية',go:()=>{own(e,1500);sat(e,-20);return `صدر حكم بإلزام المالك بالسداد، وحصّلت ${fmt(payDue(p,u))} ريال.`}}]},
+  ign:e=>{osat(e.pid,-2);return `رسوم ${U(e).n} المتأخرة ما زالت بدون تحصيل.`}},
+ agm:{ttl:e=>'الجمعية العمومية السنوية',txt:e=>{const p=P(e.pid);return `اجتماع ملاك ${p.n} السنوي لاعتماد الميزانية. رصيد صندوق الجمعية ${fmt(p.fund)} ريال، ورسوم الخدمات الحالية ${fmt(p.units[0].rent)} ريال للوحدة سنويًا. وش تقترح على الملاك؟`},
+  o:e=>{const p=P(e.pid),as=p.units.reduce((a,u)=>a+u.t.sat,0)/p.units.length,set=f=>p.units.forEach(u=>u.rent=Math.round(u.rent*f/100)*100);return[
+   {t:'زيادة رسوم الخدمات 10%',s:'لازم تقنع الأغلبية',go:()=>{if(Math.random()<.25+as/140){set(1.1);satAll(p.id,-4);osat(p.id,4);return 'الملاك صوتوا بالموافقة على الزيادة. الصندوق بيتحسن.'}osat(p.id,-3);return 'الملاك رفضوا الزيادة بالأغلبية.'}},
+   {t:'إبقاء الرسوم كما هي',s:p.fund>0?'الصندوق مستقر':'الصندوق بالسالب!',go:()=>{osat(p.id,p.fund>0?5:-6);return p.fund>0?'اعتُمدت الميزانية بدون تغيير.':'الملاك قلقانين من عجز الصندوق.'}},
+   {t:'تخفيض الرسوم 10%',s:'يفرح الملاك ويضغط الصندوق',go:()=>{set(.9);satAll(p.id,6);return 'اعتُمد التخفيض والملاك مبسوطين.'}}]},
+  ign:e=>{osat(e.pid,-12);S.comp-=5;return `ما عقدت الجمعية العمومية السنوية لـ${P(e.pid).n}، وهذا إخلال بالتزاماتك كمدير للعقار المشترك.`}},
+ val:{ttl:e=>'طلب تقييم عقاري',txt:e=>`${P(e.pid).own} يبي تقييم ${P(e.pid).n} لتقديمه للبنك. التقييم العقاري الرسمي لازم يصدر من مقيّم معتمد لدى الهيئة السعودية للمقيمين المعتمدين (تقييم).`,
+  o:e=>{const p=P(e.pid);return[
+   {t:'نفّذ التقييم بنفسك',s:has('taq')?'أتعاب 7,000 ريال للشركة':'',dis:!has('taq')&&'تحتاج عضوية مقيّم معتمد',go:()=>{S.cash+=7000;osat(p.id,6);return `أصدرت تقرير التقييم: القيمة السوقية ${fmt(pval(p))} ريال. دخل الشركة 7,000.`}},
+   {t:'تعاقد مع مقيّم معتمد',s:'على المالك 6,000 ريال',go:()=>{own(e,6000);osat(p.id,5);return `المقيّم قدّر ${p.n} بـ${fmt(pval(p))} ريال، والمالك قدّم التقرير للبنك.`}},
+   {t:'أعطه تقدير من عندك',s:'بدون ترخيص',go:()=>{S.comp-=12;osat(p.id,1);return 'البنك رفض التقدير لأنه غير صادر من مقيّم معتمد، وتعرضت للمساءلة.'}}]},
+  ign:e=>{osat(e.pid,-4);return 'المالك راح لجهة ثانية للتقييم.'}}
+});
+const valid=e=>{if(e.pid&&!P(e.pid))return false;if(e.uid&&!U(e))return false;if(EV[e.type].t&&!U(e)?.t)return false;return true};
+
+function genEvents(){
+  const add=[];
+  S.props.forEach(p=>{
+    const occ=p.units.filter(u=>u.t),ty=p.ty,mon=(S.m-1)%12+1;
+    p.assets.forEach(a=>{if(a.c<45&&Math.random()<(45-a.c)/45*.8*D().ev)add.push(['brk',p.id,null,{k:a.k,cost:Math.round(AS[a.k].c*R(.85,1.15)/100)*100}])});
+    const r=(pr,f)=>{if(Math.random()<pr*D().ev)f()};
+    if(p.hoa&&S.m>p.start&&(S.m-p.start)%12===0)add.push(['agm',p.id]);
+    if(!p.hoa)r(.05,()=>add.push(['val',p.id]));
+    if(occ.length){
+      if(ty==='res'||ty==='vil')r(.2,()=>add.push(['leak',p.id,pick(occ).id]));
+      if(ty==='res')r(.1,()=>add.push(['noise',p.id,pick(occ).id]));
+      if(!p.hoa)r(.05,()=>{const u=pick(occ);if(u.left>3)add.push(['early',p.id,u.id])});
+    }
+    r(p.pest?.6:.06,()=>add.push(['pest',p.id]));p.pest=false;
+    r(.11*(p.cam?.3:1)*(S.staff.guard?.4:1),()=>add.push(['sec',p.id]));
+    if(TY[ty].as.includes('tank'))r(.06,()=>add.push(['tank',p.id]));
+    r(.08,()=>add.push(['civil',p.id]));
+    if(p.city==='جدة'&&[11,12,1].includes(mon))r(.25,()=>add.push(['flood',p.id]));
+    r(.07,()=>add.push(['ownq',p.id]));if(!p.hoa)r(.03,()=>add.push(['dep',p.id]));r(.04,()=>add.push(['reno',p.id]));
+    if(!S.kick)r(.04,()=>add.push(['kick',p.id]));
+  });
+  if(Math.random()<.11*D().ev)add.push(['rega',null]);
+  add.sort(()=>Math.random()-.5).slice(0,4+S.props.length).forEach(a=>addEv(...a));
+}
+
+function endMonth(){
+  monthMsgs=[];const prevM=S.m;
+  S.inbox.filter(valid).forEach(e=>{const m=EV[e.type].ign(e);if(m)log(m)});
+  S.inbox=[];
+  const units=S.props.reduce((a,p)=>a+p.units.length,0)||1;
+  const tc=Math.min(1,S.staff.tech*25/units),cc=Math.min(1,S.staff.clean*25/units);
+  const dm=(1.35-.5*tc)*(has('fmp')?.85:1)*(has('cfm')?.85:1)*D().dec;
+  let fees=0,sal=0,sats=[],oss=[];
+  for(const k in STAFF)sal+=S.staff[k]*STAFF[k].s;
+  const exp=sal+OFFICE;
+  [...S.props].forEach(p=>{
+    p.assets.forEach(a=>a.c=cl(a.c-R(1.5,4.5)*dm*(p.prev?.45:1),5,100));
+    if(p.prev)p.spent+=(p.ty==='res'||p.ty==='vil')?1500:2200;
+    const avgC=p.assets.reduce((a,b)=>a+b.c,0)/p.assets.length;
+    p.units.forEach(u=>{
+      if(!u.t){u.v++;if(u.mk||Math.random()<.12){const c=[0,1,2].map(()=>{const rel=R(.55,.99),q=rel+R(-.08,.08);let o=Math.round(u.rent*R(.9,1.06)/500)*500;if(frozen(p))o=Math.min(o,u.rent);return{n:(p.ty==='com'||p.ty==='off')?pick(BIZ):pick(PEOPLE),rel,o,lbl:q>.9?'ممتاز':q>.78?'جيد':'ضعيف',job:(p.ty==='com'||p.ty==='off')?'نشاط تجاري':pick(JOBS)}});addEv('app',p.id,u.id,{c})}return}
+      if(u.evict){vacate(p,u,'المستأجر أخلى بحكم التنفيذ.');return}
+      if(u.leave){vacate(p,u,'المستأجر أخلى الوحدة.');return}
+      if(!u.late&&Math.random()<u.t.rel)p.col+=u.rent/12;else{u.due+=u.rent/12;u.late++}
+      const tg=35+(avgC-50)*.7+14*cc+(has('arm')?5:0)+(p.cam?2:0);
+      u.t.sat=cl(u.t.sat+(tg-u.t.sat)*.25,0,100);
+      if(!p.hoa&&u.t.sat<20&&Math.random()<.15){vacate(p,u,`${u.t.n} ترك الوحدة غاضبًا قبل نهاية عقده.`);return}
+      if(!p.hoa){u.left--;
+      if(u.left<=0){if(u.noR){vacate(p,u,'انتهى العقد ولم يُجدَّد.');return}u.left=12;log(`عقد ${u.n} في ${p.n} تجدد تلقائيًا.`)}
+      if(u.left===2&&!u.noR)addEv('ren',p.id,u.id);}
+      if(u.late)addEv(p.hoa?'hfee':'late',p.id,u.id);
+      sats.push(u.t.sat);
+    });
+    const pot=p.units.reduce((a,u)=>a+u.rent/12,0);
+    const occ=p.units.filter(u=>u.t).length/p.units.length;
+    const fee=p.col*p.fee/100+p.fm;fees+=fee;
+    const ps=p.units.filter(u=>u.t).map(u=>u.t.sat),as=ps.length?ps.reduce((a,b)=>a+b)/ps.length:40;
+    let net;
+    if(p.hoa){p.fund+=p.col-p.spent-p.fm;net=p.fund;p.os=cl(p.os+(p.fund>0?1.5:-8)+(as-50)/25+(S.staff.acct?1.5:0),0,100)}
+    else{net=p.col-p.spent;p.os=cl(p.os+cl((net/pot-.75)*50,-8,6)+(as-50)/25+(S.staff.acct?1.5:0),0,100)}
+    p.last={col:p.col,spent:p.spent,fee,net,occ};p.col=0;p.spent=0;oss.push(p.os);
+    if(p.os<15){S.props=S.props.filter(x=>x!==p);S.rep-=6;log(`${p.own} أنهى عقد إدارة ${p.n} لعدم رضاه عن الأداء.`);if(S.view===p.id)S.view=null}
+  });
+  S.cash+=fees-exp;
+  const avg=a=>a.length?a.reduce((x,y)=>x+y)/a.length:50;
+  S.rep=S.rep+(avg(sats)-50)/40+(avg(oss)-55)/40;
+  if(S.kick&&Math.random()<.12){S.kick=false;S.rep-=25;S.comp-=25;log('انكشفت عمولة المقاول! خبر الفساد انتشر في السوق.');if(S.props.length){const p=pick(S.props);S.props=S.props.filter(x=>x!==p);log(`${p.own} سحب إدارة ${p.n} فورًا.`)}}
+  const occAll=S.props.length?S.props.reduce((a,p)=>a+p.units.filter(u=>u.t).length,0)/S.props.reduce((a,p)=>a+p.units.length,0):0;
+  S.hist.push({m:prevM,fees,exp,net:fees-exp,occ:occAll,cash:S.cash});
+  S.m++;
+  S.offers=S.offers.filter(o=>o.exp>=S.m);
+  if(S.offers.length<3&&Math.random()<.2+S.rep/250){const o=genOffer();if(o){S.offers.push(o);log(`عرض جديد: ${o.own} يبي شركة تدير ${o.n}.`)}}
+  genEvents();norm();
+  if(S.cash<-30000)S.over='cash';else if(!S.props.length)S.over='props';
+  if(!S.won&&S.props.length>=5&&S.rep>=80){S.won=true;monthMsgs.unshift('🏆')}
+  render();showReport(prevM,fees,exp);
+}
+function norm(){S.rep=cl(S.rep,0,100);S.comp=cl(S.comp,0,100);if(S.comp<=0&&!S.over)S.over='license'}
+
+/* ---------- views ---------- */
+const scol=v=>v>=65?'var(--ok)':v>=40?'var(--acc)':'var(--bad)';
+const bar=(v,c)=>`<div class="bar"><i style="width:${cl(v,0,100)}%;background:${c||scol(v)}"></i></div>`;
+function bld(p,x,base,sc){
+  const n=p.units.length,cols=p.ty==='com'?Math.min(n,8):p.ty==='vil'?Math.min(n,4):4,rows=Math.ceil(n/cols),cw=18*sc,w=cols*cw+12*sc,h=rows*cw+26*sc;
+  let s=`<rect x="${x}" y="${base-h}" width="${w}" height="${h}" fill="${TY[p.ty].col}" stroke="#0a0f4a" stroke-width="1.5"/>`;
+  if(p.ty==='com')s+=`<rect x="${x-4*sc}" y="${base-h-8*sc}" width="${w+8*sc}" height="${10*sc}" fill="#f05a1a"/>`;
+  else s+=`<rect x="${x+4*sc}" y="${base-h-5*sc}" width="${w-8*sc}" height="${5*sc}" fill="#0a0f4a" opacity=".5"/>`;
+  p.units.forEach((u,i)=>{const r=Math.floor(i/cols),c=i%cols;const f=!u.t?'#2b2f55':u.due>0?'#f05a1a':u.t.sat<35?'#ff9d6b':'#ffd86b';
+    s+=`<rect x="${x+6*sc+c*cw}" y="${base-h+6*sc+r*cw}" width="${12*sc}" height="${12*sc}" rx="1" fill="${f}"${!u.doc&&u.t?` stroke="#fff" stroke-dasharray="2 2"`:''}/>`});
+  s+=`<rect x="${x+w/2-6*sc}" y="${base-14*sc}" width="${12*sc}" height="${14*sc}" fill="#0a0f4a"/>`;
+  return{s,w}}
+function skyline(list,sc){
+  let x=16,parts='',labels='';const base=170;
+  list.forEach(p=>{const b=bld(p,x,base,sc);parts+=b.s;labels+=`<text x="${x+b.w/2}" y="${base+18}" text-anchor="middle" font-size="12" fill="#c9ccff" font-family="IBM Plex Sans Arabic">${esc(p.n)}</text>`;x+=b.w+28});
+  const W=Math.max(x,340);
+  return `<svg id="sky" viewBox="0 0 ${W} 196" preserveAspectRatio="xMidYMax meet" role="img" aria-label="مبانيك"><rect width="${W}" height="196" fill="#121a8c"/><circle cx="${W-50}" cy="40" r="16" fill="#ffd86b" opacity=".9"/><rect y="170" width="${W}" height="26" fill="#0a0f4a"/>${parts}${labels}</svg>`}
+
+function renderTop(){
+  $('#month').textContent=mname(S.m)+' · الشهر '+S.m+' · مستوى '+D().l;
+  const occ=S.props.length?Math.round(S.props.reduce((a,p)=>a+p.units.filter(u=>u.t).length,0)/S.props.reduce((a,p)=>a+p.units.length,0)*100):0;
+  const st=[['النقد',fmt(S.cash)],['السمعة',Math.round(S.rep)],['الامتثال',Math.round(S.comp)],['الإشغال',occ+'%'],['العقارات',S.props.length]];
+  $('#stats').innerHTML=st.map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('#stats2').innerHTML=st.slice(3).map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('#skywrap').innerHTML=S.tab==='home'?skyline(S.props,1):'';
+}
+function vHome(){
+  const evs=S.inbox.filter(valid);
+  const tips=[];
+  S.props.forEach(p=>{const v=p.units.filter(u=>!u.t&&!u.mk).length;if(v)tips.push(`${v} وحدة شاغرة بدون تسويق في ${p.n}`);
+    const d=p.units.filter(u=>u.t&&!u.doc).length;if(d)tips.push(`${d} عقد غير موثق في إيجار في ${p.n} (خطر غرامة)`);
+    p.assets.filter(a=>a.c<40).forEach(a=>tips.push(`${AS[a.k].n} في ${p.n} حالته ${Math.round(a.c)}%`));
+    if(p.os<35)tips.push(`مالك ${p.n} غير راضٍ (${Math.round(p.os)}%)`)});
+  const h=S.hist[S.hist.length-1];
+  return `${S.over?overCard():''}
+  <h2>البلاغات والطلبات <span class="pill">${evs.length}</span></h2>
+  ${evs.length?evs.map(e=>`<button class="ev" data-a="ev:${e.id}"><b>${esc(EV[e.type].ttl(e))}</b><small>${esc(P(e.pid)?.n||'الشركة')}</small></button>`).join(''):'<p class="empty">ما فيه بلاغات مفتوحة. راجع عقاراتك أو أنهِ الشهر.</p>'}
+  <p class="mut">أي بلاغ ما تتعامل معه قبل نهاية الشهر يتصرف فيه الوضع بنفسه، وغالبًا للأسوأ.</p>
+  ${tips.length?`<h2>تحتاج انتباهك</h2><div class="card"><ul class="tips">${tips.slice(0,7).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  ${h?`<h2>الشهر الماضي</h2><div class="card grid2"><div><span class="mut">أتعاب الشركة</span><div class="big">${fmt(h.fees)}</div></div><div><span class="mut">مصاريف الشركة</span><div class="big">${fmt(h.exp)}</div></div><div><span class="mut">صافي الربح</span><div class="big" style="color:${h.net>=0?'var(--ok)':'var(--bad)'}">${fmt(h.net)}</div></div></div>`:''}
+  <h2>طريقة اللعب</h2><div class="card mut">أنت تدير شركة إدارة أملاك ومرافق. دخلك من نسبة على الإيجارات المحصّلة ورسوم شهرية لإدارة المرافق. تكاليف الإصلاح يدفعها المالك من دخله، والرواتب والمكتب والغرامات على شركتك. حافظ على رضا المستأجرين والملاك، ووثّق العقود في إيجار، وصِن الأصول قبل ما تتعطل. هدفك: 5 عقارات وسمعة 80.<br><br><b>جمعيات الملاك:</b> مع الوقت تجيك عروض لإدارة أبراج كل شقة فيها لمالك مختلف. هناك تشتغل كمدير للعقار المشترك: تحصّل رسوم الخدمات لصندوق الجمعية، وتصرف منه، وتعقد الجمعية العمومية كل سنة.<br><b>التقييم العقاري:</b> كل عقار له قيمة سوقية تتأثر بإدارتك. والتقييم الرسمي يحتاج مقيّمًا معتمدًا من هيئة تقييم.</div>`}
+function vProps(){
+  return `<h2>عقاراتك</h2>${S.props.map(p=>{const occ=p.units.filter(u=>u.t).length,ac=p.assets.reduce((a,b)=>a+b.c,0)/p.assets.length;
+    return `<button class="card ev" style="border-inline-start-color:var(--blue)" data-a="prop:${p.id}"><div class="row"><b>${esc(p.n)}</b><span class="mut">${esc(p.city)} · ${TY[p.ty].l}</span></div>
+    <div class="grid2" style="margin-top:6px"><div class="mut">الإشغال ${occ}/${p.units.length}${bar(occ/p.units.length*100)}</div><div class="mut">حالة الأصول ${Math.round(ac)}%${bar(ac)}</div><div class="mut">رضا المالك ${Math.round(p.os)}%${bar(p.os)}</div></div></button>`}).join('')||'<p class="empty">ما عندك عقارات.</p>'}`}
+function vProp(p){
+  if(!p){S.view=null;return vProps()}
+  const L=p.last,h=p.hoa;if(!h&&p.v0==null)p.v0=pval(p);const val=h?0:pval(p),ch=p.v0?(val/p.v0-1)*100:0;
+  return `<button class="back" data-a="back">→ كل العقارات</button>
+  <div style="border-radius:12px;overflow:hidden">${skyline([p],1.4)}</div>
+  <h2>${esc(p.n)}</h2>
+  <p class="mut">${esc(p.city)} · ${TY[p.ty].l} · المالك: ${esc(p.own)}<br>${h?`أنت مدير العقار المشترك. أتعابك ثابتة ${fmt(p.fm)} ريال شهريًا من صندوق الجمعية`:`أتعابك: ${p.fee}% من المحصّل + ${fmt(p.fm)} ريال شهريًا لإدارة المرافق`}${frozen(p)?'<br><span class="chip warn">الإيجار مجمّد: قرار الرياض 2025 لخمس سنوات</span>':''}</p>
+  ${h?`<div class="card"><div class="row"><b>صندوق الجمعية</b><span class="big" style="color:${p.fund>=0?'var(--ok)':'var(--bad)'}">${fmt(p.fund)}</span></div><p class="mut" style="margin:4px 0 0">رسوم الخدمات اللي يدفعها الملاك تدخل الصندوق، ومنه تُدفع الصيانة وأتعابك. لو صار بالسالب، يغضب مجلس الجمعية.</p></div>`
+  :`<div class="card"><div class="row"><b>القيمة السوقية التقديرية</b><span class="big">${fmt(val)}</span></div><div class="mut">${ch>=0?'+':''}${ch.toFixed(1)}% منذ بدأت إدارته · تعتمد على الدخل والإشغال وحالة الأصول. التقييم الرسمي يصدر من مقيّم معتمد.</div></div>`}
+  <div class="card"><div class="row"><b>${h?'رضا مجلس الجمعية':'رضا المالك'}</b><span>${Math.round(p.os)}%</span></div>${bar(p.os)}
+  ${L?`<div class="grid2 mut" style="margin-top:8px"><div>المحصّل الشهر الماضي<br><b style="color:var(--ink)">${fmt(L.col)}</b></div><div>${h?'مصاريف من الصندوق':'مصاريف على المالك'}<br><b style="color:var(--ink)">${fmt(L.spent)}</b></div><div>${h?'رصيد الصندوق':'صافي المالك'}<br><b style="color:var(--ink)">${fmt(L.net)}</b></div><div>أتعابك<br><b style="color:var(--ink)">${fmt(L.fee)}</b></div></div>`:'<p class="mut">التقرير الأول بعد نهاية الشهر.</p>'}</div>
+  <h2>الأصول والمرافق</h2>
+  <div class="card"><div class="row"><div><b>عقد صيانة وقائية</b><div class="mut">يبطئ التآكل للنصف تقريبًا. على ${h?'الصندوق':'المالك'} ${fmt((p.ty==='res'||p.ty==='vil')?1500:2200)} ريال شهريًا.</div></div><button class="btn small ${p.prev?'sec':''}" data-a="prev:${p.id}">${p.prev?'إلغاء العقد':'تفعيل'}</button></div></div>
+  <div class="card">${p.assets.map((a,i)=>{const cost=fixCost(a);return `<div class="unit"><div class="row"><b>${AS[a.k].n}</b><span class="mut">${Math.round(a.c)}%</span></div>${bar(a.c)}<div class="row" style="margin-top:6px"><span class="mut">${a.c<40?'معرّض للعطل':a.c<65?'يحتاج متابعة':'حالة جيدة'}</span><button class="btn sec small" data-a="fix:${p.id}:${i}" ${a.c>=88?'disabled':''}>صيانة شاملة · ${fmt(cost)}</button></div></div>`}).join('')}</div>
+  <h2>الوحدات</h2>
+  <div class="card">${p.units.map(u=>`<div class="unit"><div class="row"><b>${u.n}</b><span class="mut">${h?'رسوم خدمات ':''}${fmt(u.rent)} ريال/سنة</span></div>
+   ${u.t?`<div class="mut">${h?'المالك: '+esc(u.t.n):esc(u.t.n)+' · باقي '+u.left+' شهر'}
+   ${u.due>0?`<span class="chip bad">متأخر ${fmt(u.due)}</span>`:''}${!u.doc?'<span class="chip warn">غير موثق</span>':''}${u.noR?'<span class="chip">لن يجدد</span>':''}${u.evict||u.leave?'<span class="chip">يخلي هذا الشهر</span>':''}</div>
+   <div class="mut">الرضا ${Math.round(u.t.sat)}%</div>${bar(u.t.sat)}
+   ${!u.doc?`<button class="btn small" style="margin-top:6px" data-a="doc:${p.id}:${u.id}">وثّق العقد في إيجار · 250</button>`:''}`
+   :`<div class="mut"><span class="chip">شاغر ${u.v} شهر</span>${u.mk?'<span class="chip ok">قيد التسويق</span>':''}</div>${u.mk?'':`<button class="btn small" style="margin-top:6px" data-a="mk:${p.id}:${u.id}">سوّق الوحدة (رخصة إعلان + منصات) · 1,000</button>`}`}</div>`).join('')}</div>`}
+const fixCost=a=>Math.max(200,Math.round(AS[a.k].c*(100-a.c)/100*(S.staff.tech?.8:1)*1.1/50)*50);
+function vTeam(){
+  const units=S.props.reduce((a,p)=>a+p.units.length,0);
+  let sal=0;for(const k in STAFF)sal+=S.staff[k]*STAFF[k].s;
+  return `<h2>فريق العمل</h2><p class="mut">مصاريفك الثابتة الشهرية: رواتب ${fmt(sal)} + مكتب ${fmt(OFFICE)} = <b>${fmt(sal+OFFICE)}</b> ريال. عدد الوحدات: ${units}.</p>
+  ${Object.entries(STAFF).map(([k,s])=>{const cov=(k==='tech'||k==='clean')&&units?Math.min(100,S.staff[k]*25/units*100):null;
+   return `<div class="card"><div class="row"><b>${s.n} × ${S.staff[k]}</b><span class="mut">${fmt(s.s)} ريال/شهر</span></div><div class="mut">${s.d}</div>
+   ${cov!==null?`<div class="mut">التغطية ${Math.round(cov)}%</div>${bar(cov)}`:''}
+   <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn small" data-a="hire:${k}">توظيف</button><button class="btn sec small" data-a="fire:${k}" ${S.staff[k]?'':'disabled'}>إنهاء عقد</button></div></div>`}).join('')}
+  <h2>الشهادات المهنية</h2><p class="mut">رخصة فال ودورتا المعهد العقاري السعودي (إدارة الأملاك وإدارة المرافق) عندك من البداية.</p>
+  ${CERTS.map(c=>`<div class="card"><div class="row"><b>${c.n}</b>${has(c.k)?'<span class="chip ok">حاصل عليها</span>':`<span class="mut">${fmt(c.c)} ريال</span>`}</div><div class="mut">${c.d} السمعة +${c.r}.</div>
+   ${has(c.k)?'':c.ok()?`<button class="btn small" style="margin-top:8px" data-a="cert:${c.k}">سجّل واختبر</button>`:`<div class="mut" style="margin-top:6px">🔒 ${c.why}</div>`}</div>`).join('')}`}
+function vMarket(){
+  return `<h2>عروض إدارة جديدة</h2><p class="mut">كل ما ارتفعت سمعتك تجيك عروض أكثر. انتبه: عقارات أكثر تحتاج فريق أكبر.</p>
+  ${S.offers.map((o,i)=>`<div class="card"><div class="row"><b>${esc(o.n)}</b><span class="mut">${esc(o.city)} · ${TY[o.ty].l}</span></div>
+   <div class="mut">المالك: ${esc(o.own)}<br>${o.ty==='hoa'?`${o.u} شقة كل وحدة لمالك مختلف · رسوم خدمات ${fmt(o.r)} ريال/سنة للوحدة<br>أتعاب ثابتة ${fmt(o.fm)} ريال شهريًا كمدير للعقار المشترك<br>`:`${o.u} وحدة · متوسط الإيجار ${fmt(o.r)} ريال/سنة<br>أتعاب ${o.fee}% + ${fmt(o.fm)} ريال شهريًا للمرافق<br>`}حالة الأصول المتوقعة ${o.cmin}–${o.cmax}% · العرض ينتهي ${mname(o.exp)}</div>
+   <div class="row" style="margin-top:8px"><span class="mut">السمعة المطلوبة ${o.req}</span><span><button class="btn small" data-a="offer:${i}" ${S.rep<o.req?'disabled':''}>وقّع العقد</button> <button class="btn sec small" data-a="decline:${i}">اعتذر</button></span></div></div>`).join('')||'<p class="empty">ما فيه عروض حاليًا. ارفع سمعتك وانتظر.</p>'}`}
+function vRep(){
+  const h=S.hist.slice(-12),mx=Math.max(1,...h.map(x=>Math.max(x.fees,x.exp)));
+  return `<h2>الأداء المالي للشركة</h2>${h.length?`<div class="card">${h.map(x=>`<div class="hrow"><span>${mname(x.m)}</span><div><div class="bar"><i style="width:${x.fees/mx*100}%;background:var(--blue)"></i></div><div class="bar" style="margin-top:3px"><i style="width:${x.exp/mx*100}%;background:var(--acc)"></i></div></div><b style="color:${x.net>=0?'var(--ok)':'var(--bad)'}">${fmt(x.net)}</b></div>`).join('')}<p class="mut">الأزرق: أتعاب · البرتقالي: مصاريف · الرقم: الصافي</p></div>`:'<p class="empty">التقارير تظهر بعد أول شهر.</p>'}
+  <h2>سجل الأحداث</h2><div class="card"><ul class="log" style="list-style:none;padding:0;margin:0">${S.log.map(l=>`<li><span class="mut">${mname(l.m)}</span><br>${esc(l.t)}</li>`).join('')}</ul></div>
+  <button class="btn sec" style="margin-top:16px" data-a="ask-new">لعبة جديدة</button>`}
+function overCard(){const t={cash:'نفدت سيولة الشركة وأعلنت إفلاسها.',props:'خسرت كل عقود الإدارة.',license:'الهيئة العامة للعقار سحبت رخصتك بسبب تكرار المخالفات.'}[S.over];
+  return `<div class="card" style="border-color:var(--bad)"><h2 style="margin-top:0">انتهت اللعبة</h2><p>${t} صمدت ${S.m-1} شهر.</p><button class="btn" data-a="new">ابدأ من جديد</button></div>`}
+
+function render(){norm();renderTop();const t=S.tab;
+  $('#main').innerHTML=t==='home'?vHome():t==='props'?(S.view?vProp(P(S.view)):vProps()):t==='team'?vTeam():t==='market'?vMarket():vRep();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+t));
+  $('#endbar').hidden=!!S.over;save()}
+function save(){try{localStorage.setItem('pm-game-v1',JSON.stringify(S))}catch(e){}}
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;$('#mbox').scrollTop=0}
+const close=()=>{$('#modal').hidden=true};
+function openEv(id){const e=S.inbox.find(x=>x.id===id);if(!e||!valid(e))return;const d=EV[e.type],p=P(e.pid);
+  modal(`<h3>${esc(d.ttl(e))}</h3><p class="mut">${esc(p?p.n+' · '+p.city:'شركتك')}</p><p>${esc(d.txt(e))}</p>${d.o(e).map((o,i)=>`<button class="opt" data-a="opt:${id}:${i}" ${o.dis?'disabled':''}><b>${esc(o.t)}</b><small>${esc(o.dis||o.s||'')}</small></button>`).join('')}<button class="btn sec" style="margin-top:12px;width:100%" data-a="close">لاحقًا</button>`)}
+function showReport(m,fees,exp){
+  const over=S.over?`<p style="color:var(--bad);font-weight:700">${{cash:'نفدت سيولة الشركة.',props:'خسرت كل العقود.',license:'سُحبت رخصتك.'}[S.over]}</p>`:'';
+  const win=monthMsgs[0]==='🏆'?(monthMsgs.shift(),'<p style="color:var(--ok);font-weight:700">مبروك! وصلت 5 عقارات وسمعة 80. شركتك صارت من الرواد. تقدر تكمل اللعب.</p>'):'';
+  modal(`<h3>تقرير ${mname(m)}</h3>${win}${over}<div class="grid2" style="margin:10px 0"><div><span class="mut">أتعاب الشركة</span><div class="big">${fmt(fees)}</div></div><div><span class="mut">رواتب ومكتب</span><div class="big">${fmt(exp)}</div></div><div><span class="mut">الصافي</span><div class="big" style="color:${fees-exp>=0?'var(--ok)':'var(--bad)'}">${fmt(fees-exp)}</div></div><div><span class="mut">النقد الآن</span><div class="big">${fmt(S.cash)}</div></div></div>
+  ${monthMsgs.length?`<b>أبرز الأحداث</b><ul class="log" style="list-style:none;padding:0">${monthMsgs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  <p class="mut">عندك ${S.inbox.filter(valid).length} بلاغ جديد في ${mname(S.m)}.</p><button class="btn" style="width:100%" data-a="close">ابدأ ${mname(S.m)}</button>`)}
+
+const diffBtns=()=>Object.entries(DF).map(([k,d])=>`<button class="opt" data-a="new:${k}"><b>${d.l}</b><small>رأس مال ${fmt(d.cash)} ريال · ${k==='easy'?'أعطال وغرامات أقل':k==='hard'?'أعطال أكثر وغرامات أثقل':'التوازن الأصلي'}</small></button>`).join('');
+function act(a){const [k,x,y]=a.split(':');
+  switch(k){
+  case 'tab':S.tab=x;if(x!=='props')S.view=null;window.scrollTo(0,0);break;
+  case 'prop':S.view=x;window.scrollTo(0,0);break;
+  case 'back':S.view=null;break;
+  case 'ev':openEv(+x);return;
+  case 'close':close();break;
+  case 'opt':{const e=S.inbox.find(q=>q.id===+x);if(!e)return;const o=EV[e.type].o(e)[+y];if(!o||o.dis)return;const m=o.go();S.inbox=S.inbox.filter(q=>q!==e);log(m);
+    modal(`<h3>${esc(o.t)}</h3><p>${esc(m)}</p><button class="btn" style="width:100%" data-a="close">تمام</button>`);break}
+  case 'end':if(S.inbox.filter(valid).length){modal(`<h3>إنهاء ${mname(S.m)}؟</h3><p>عندك ${S.inbox.filter(valid).length} بلاغ مفتوح. لو أنهيت الشهر الحين، كل بلاغ بيتحمل عواقب الإهمال.</p><button class="btn" style="width:100%;background:var(--acc)" data-a="end2">أنهِ الشهر على كذا</button><button class="btn sec" style="width:100%;margin-top:8px" data-a="close">ارجع للبلاغات</button>`);return}
+   endMonth();return;
+  case 'end2':close();endMonth();return;
+  case 'prev':{const p=P(x);p.prev=!p.prev;toast(p.prev?'فعّلت عقد الصيانة الوقائية.':'ألغيت عقد الصيانة الوقائية.');break}
+  case 'fix':{const p=P(x),a=p.assets[+y],c=fixCost(a);p.spent+=c;a.c=95;satAll(p.id,2);log(`صيانة شاملة لـ${AS[a.k].n} في ${p.n} بتكلفة ${fmt(c)} على المالك.`);toast('تمت الصيانة. التكلفة على المالك.');break}
+  case 'mk':{const u=P(x).units.find(u=>u.id===y);S.cash-=1000;u.mk=true;toast('نشرت إعلان مرخص. المرشحين يوصلون الشهر الجاي.');break}
+  case 'doc':{const u=P(x).units.find(u=>u.id===y);S.cash-=250;u.doc=true;S.comp+=2;toast('العقد صار موثق في منصة إيجار.');break}
+  case 'hire':S.staff[x]++;toast('وظفت '+STAFF[x].n+'.');break;
+  case 'fire':if(S.staff[x]>0){S.staff[x]--;toast('أنهيت عقد '+STAFF[x].n+'.')}break;
+  case 'cert':{const c=CERTS.find(c=>c.k===x);if(S.cash<c.c){toast('النقد ما يكفي.');return}S.cash-=c.c;if(Math.random()<.8){S.certs.push(c.k);S.rep+=c.r;log(`اجتزت اختبار ${c.n}.`);toast('مبروك! اجتزت الاختبار.')}else{log(`رسبت في اختبار ${c.n}. تقدر تعيد.`);toast('ما اجتزت الاختبار هالمرة. حاول مرة ثانية.')}break}
+  case 'offer':{const o=S.offers[+x];if(!o||S.rep<o.req)return;S.offers.splice(+x,1);const p=mkProp(o,R(.7,.92),o.cmin,o.cmax);p.os=58;S.props.push(p);S.rep+=1;log(`وقّعت عقد إدارة ${o.n} مع ${o.own}.`);toast('وقّعت العقد! راجع العقار الجديد.');break}
+  case 'decline':S.offers.splice(+x,1);break;
+  case 'ask-new':modal(`<h3>لعبة جديدة؟</h3><p>بتخسر تقدمك الحالي. اختر المستوى:</p>${diffBtns()}<button class="btn sec" style="width:100%;margin-top:8px" data-a="close">إلغاء</button>`);return;
+  case 'new':close();newGame(x||S.diff);break;
+  }
+  render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a)});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+
+function start(d){
+  if(d&&d.props)S=d;else{try{const s=JSON.parse(localStorage.getItem('pm-game-v1'));if(s&&s.props&&s.m)S=s}catch(e){}}
+  let fresh=false;if(!S){newGame('mid');fresh=true}
+  window.claude?.hot?.snapshot(()=>S);
+  render();
+  if(fresh)modal(`<h3>أهلًا بك في شركتك</h3><p>أنت المدير المسؤول عن شركة إدارة أملاك ومرافق مرخصة. اختر مستوى الصعوبة:</p>${diffBtns()}`)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}</script>
+</body>
+</html>
